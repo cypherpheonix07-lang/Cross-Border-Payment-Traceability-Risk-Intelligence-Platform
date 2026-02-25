@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   ArrowUpRight, 
   Users, 
@@ -24,33 +24,53 @@ const StatCard = ({ title, value, change, icon: Icon, color }) => (
 );
 
 const Dashboard = () => {
+  const [analytics, setAnalytics] = useState(null);
+
+  useEffect(() => {
+    // Try to get analytics from localStorage (set by useInitialData hook)
+    const storedAnalytics = localStorage.getItem('kubera_analytics');
+    if (storedAnalytics) {
+      try {
+        setAnalytics(JSON.parse(storedAnalytics));
+      } catch (e) {
+        console.error('Failed to parse analytics data');
+      }
+    }
+  }, []);
+
+  // Use stored data or defaults
+  const totalTransactions = analytics?.totalTransactions?.toLocaleString() || '1,284';
+  const totalAccounts = analytics?.totalAccounts?.toLocaleString() || '842';
+  const suspiciousPaths = analytics?.suspiciousPaths || '24';
+  const activeCountries = analytics?.activeCountries || '156';
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
           title="Total Transactions" 
-          value="1,284" 
+          value={totalTransactions} 
           change={12.5} 
           icon={ArrowUpRight} 
           color={{ bg: 'bg-blue-500', text: 'text-blue-500' }} 
         />
         <StatCard 
           title="Total Accounts" 
-          value="842" 
+          value={totalAccounts} 
           change={4.2} 
           icon={Users} 
           color={{ bg: 'bg-primary', text: 'text-primary' }} 
         />
         <StatCard 
           title="Suspicious Paths" 
-          value="24" 
+          value={suspiciousPaths} 
           change={-2.1} 
           icon={AlertTriangle} 
           color={{ bg: 'bg-risk-high', text: 'text-risk-high' }} 
         />
         <StatCard 
           title="Active Countries" 
-          value="156" 
+          value={activeCountries} 
           icon={MapPin} 
           color={{ bg: 'bg-green-500', text: 'text-green-500' }} 
         />

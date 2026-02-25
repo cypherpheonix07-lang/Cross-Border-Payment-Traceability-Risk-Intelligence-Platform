@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
+import { useInitialData } from '../../hooks/useInitialData';
 import TelemetryPanel from '../dev/TelemetryPanel';
 import Joyride from 'react-joyride';
 
 const Layout = () => {
+  const [runTour, setRunTour] = useState(false);
   useKeyboardShortcuts();
+  
+  // Initialize data from API or generate mock data
+  const { isLoading, error } = useInitialData();
   
   const tourSteps = [
     { target: '.nav-dashboard', content: 'Central hub for high-level risk metrics.' },
@@ -19,6 +24,7 @@ const Layout = () => {
     <div className="flex h-screen w-screen bg-dark-800 text-slate-200 overflow-hidden font-sans">
       <Joyride 
         steps={tourSteps} 
+        run={runTour}
         continuous 
         showProgress 
         showSkipButton
